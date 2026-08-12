@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   FARAH — design tokens
+   Warm paper ground, warm ink, one committed accent (ember).
+   No pure black, no pure white. All colour in OKLCH.
+------------------------------------------------------------------ */
+
+@theme {
+  --color-bone: oklch(0.968 0.0075 78);
+  --color-bone-deep: oklch(0.938 0.0095 76);
+  --color-bone-dim: oklch(0.906 0.011 74);
+
+  --color-ink: oklch(0.188 0.011 62);
+  --color-ink-soft: oklch(0.268 0.012 64);
+  --color-ink-lift: oklch(0.328 0.013 66);
+
+  --color-ash: oklch(0.515 0.013 68);
+  --color-ash-dim: oklch(0.638 0.011 70);
+
+  --color-rule: oklch(0.876 0.01 74);
+  --color-rule-dim: oklch(0.822 0.012 72);
+
+  /* Clay, pulled from the studio's own timber-and-terracotta interiors.
+     Deliberately desaturated: it has to sit beside oak and washi
+     without shouting over either. */
+  --color-ember: oklch(0.498 0.092 44);
+  --color-ember-lift: oklch(0.605 0.098 48);
+  --color-ember-wash: oklch(0.935 0.024 52);
+
+  --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
+
+  --spacing-gutter: clamp(1.25rem, 5vw, 4.5rem);
+}
+
+/* Componentry primitives reference these generic names. Map them
+   onto the FARAH palette so pulled-in components inherit the brand. */
+@theme inline {
+  --color-background: var(--color-bone);
+  --color-foreground: var(--color-ink);
+  --color-muted: var(--color-bone-deep);
+  --color-border: var(--color-rule);
+  --color-accent: var(--color-ember);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-rule);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+
+  /* Native smooth scroll is intentionally NOT enabled: Lenis drives it
+     on desktop only, and touch devices keep their native inertia. */
+
+  body {
+    background-color: var(--color-bone);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--color-ink);
+    color: var(--color-bone);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  img {
+    -webkit-user-drag: none;
+  }
+}
+
+@layer utilities {
+  /* Locks the document while a transition panel covers the viewport. */
+  .is-locked {
+    overflow: hidden !important;
+    height: 100% !important;
+  }
+
+  .gutter {
+    padding-inline: var(--spacing-gutter);
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 96rem;
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-ash);
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 0.94;
+    letter-spacing: -0.028em;
+  }
+
+  .measure {
+    max-width: 68ch;
+  }
+
+  .rule-top {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  /* Lenis: only ever attached on desktop pointers. */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

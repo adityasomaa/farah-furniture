@@ -1,0 +1,256 @@
+/* ------------------------------------------------------------------
+   Transition curtain
+   Two visual identities share one four-beat timeline:
+     .home   — slatted brand card (first load + navigating to Home)
+     .route  — double panel wipe (navigating anywhere else)
+   Movement is transform-only. Phase is driven by [data-phase] so the
+   server can paint the intro state before React ever runs.
+------------------------------------------------------------------ */
+
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.curtain[data-phase="closing"],
+.curtain[data-phase="held"],
+.curtain[data-phase="opening"],
+.curtain[data-phase="intro"] {
+  pointer-events: auto;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+.curtain[data-phase="idle"] {
+  visibility: hidden;
+}
+
+/* ---------- panels ---------- */
+
+.panels {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.panel {
+  position: relative;
+  flex: 1 1 0;
+  /* +1px kills the subpixel seam between adjacent slats */
+  margin-right: -1px;
+  background-color: var(--color-ink);
+  will-change: transform;
+  transform: translateY(100%);
+}
+
+/* The second, offset panel used by the route wipe. It sits behind the
+   ink panel and lags slightly, giving the wipe depth. */
+.under {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  z-index: -1;
+}
+
+.under .panel {
+  background-color: var(--color-ember);
+}
+
+/* ---------- phase machine ---------- */
+
+.curtain[data-phase="intro"] .panel {
+  transform: translateY(0);
+  transition: none;
+}
+
+.curtain[data-phase="closing"] .panel {
+  transform: translateY(0);
+  transition: transform var(--close-ms) var(--ease-out-expo);
+}
+
+.curtain[data-phase="held"] .panel {
+  transform: translateY(0);
+  transition: none;
+}
+
+.curtain[data-phase="opening"] .panel {
+  transform: translateY(-100%);
+  transition: transform var(--open-ms) var(--ease-in-out-expo);
+}
+
+/* Resting state. No transition, so parking the panel below the fold
+   never animates backwards across the viewport. */
+.curtain[data-phase="idle"] .panel {
+  transform: translateY(100%);
+  transition: none;
+}
+
+/* Under-panel leads on the way in and trails on the way out. */
+.curtain[data-phase="closing"] .under .panel {
+  transition-duration: calc(var(--close-ms) * 0.82);
+}
+
+.curtain[data-phase="opening"] .under .panel {
+  transition-delay: 90ms;
+}
+
+/* ---------- content ---------- */
+
+.content {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--spacing-gutter);
+  color: var(--color-bone);
+  opacity: 0;
+  transition: opacity 420ms var(--ease-out-quart);
+}
+
+.curtain[data-phase="intro"] .content,
+.curtain[data-phase="held"] .content {
+  opacity: 1;
+}
+
+.curtain[data-phase="closing"] .content {
+  opacity: 1;
+  transition-delay: calc(var(--close-ms) * 0.45);
+}
+
+.curtain[data-phase="opening"] .content {
+  opacity: 0;
+  transition-duration: 260ms;
+}
+
+/* ---------- home / intro card ---------- */
+
+.card {
+  display: grid;
+  justify-items: center;
+  gap: 1.75rem;
+  width: min(100%, 34rem);
+  text-align: center;
+}
+
+.mark {
+  display: flex;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: clamp(3.25rem, 13vw, 7rem);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  color: var(--color-bone);
+}
+
+.mark span {
+  display: inline-block;
+  transform: translateY(110%);
+  animation: rise 900ms var(--ease-out-expo) forwards;
+  animation-delay: calc(var(--i) * 70ms + 120ms);
+}
+
+@keyframes rise {
+  to {
+    transform: translateY(0);
+  }
+}
+
+.markSub {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: oklch(0.72 0.012 70);
+  opacity: 0;
+  animation: fade 700ms var(--ease-out-quart) forwards;
+  animation-delay: 620ms;
+}
+
+@keyframes fade {
+  to {
+    opacity: 1;
+  }
+}
+
+.meter {
+  position: relative;
+  width: min(100%, 20rem);
+  height: 1px;
+  background-color: oklch(0.34 0.012 66);
+  overflow: hidden;
+}
+
+.meterFill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-ember-lift);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: sweep var(--hold-ms) var(--ease-out-quart) forwards;
+}
+
+@keyframes sweep {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.count {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  color: oklch(0.72 0.012 70);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- route plate ---------- */
+
+.plate {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.plateIndex {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.28em;
+  color: var(--color-ember-lift);
+}
+
+.plateLabel {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 9vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-bone);
+}
+
+.plateRule {
+  width: 3.5rem;
+  height: 1px;
+  background-color: oklch(0.42 0.012 66);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .mark span,
+  .markSub,
+  .meterFill {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+
+  .meterFill {
+    transform: scaleX(1);
+  }
+}
