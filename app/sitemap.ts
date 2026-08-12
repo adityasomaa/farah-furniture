@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { legalNav, nav } from "@/lib/site";
 
-const BASE = "https://farah-furniture.vercel.app";
+const BASE = "https://farahfurniture.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const updated = new Date("2026-02-06");

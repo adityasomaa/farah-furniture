@@ -4,7 +4,7 @@ Company profile site for **Farah Interior Design & Furniture**, an interior
 design, design & build, and custom furniture studio in Jakarta. Editorial, warm-paper aesthetic with a
 sequenced page-transition system, built to the studio's own brief.
 
-**Live:** https://farah-furniture.vercel.app
+**Live:** https://farahfurniture.vercel.app
 
 ---
 

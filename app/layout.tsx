@@ -31,7 +31,7 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://farah-furniture.vercel.app"),
+  metadataBase: new URL("https://farahfurniture.vercel.app"),
   title: {
     default: `${site.name} — ${site.tagline}`,
     template: `%s — ${site.name}`,
@@ -90,7 +90,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               name: site.name,
               description:
                 "Interior and architectural design studio in Jakarta, Indonesia.",
-              url: "https://farah-furniture.vercel.app",
+              url: "https://farahfurniture.vercel.app",
               telephone: site.phoneHref,
               email: site.email,
               address: {
